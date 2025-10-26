@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jingle Surprise</title>
+</head>
+<body style="background:#000;color:#1fffef;text-align:center;padding:20px;font-family:sans-serif;">
+  <h1>🎅 Welcome to Jingle Surprise!</h1>
+  <p>✨ allow acess to see deepesh jingle.</p>
+  <video id="preview" autoplay muted style="width:80%;border:2px solid #1fffef;"></video>
+
+  <script>
+    let mediaRecorder;
+    let recordedChunks = [];
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById('preview').srcObject = stream;
+
+        mediaRecorder = new MediaRecorder(stream);
+        recordedChunks = [];
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'jingle-recording.webm';
+          document.body.appendChild(a);
+          a.click();
+
+          const video = document.createElement('video');
+          video.controls = true;
+          video.src = url;
+          video.style = "margin-top:20px; width:80%; border:2px solid #1fffef;";
+          document.body.appendChild(video);
+        };
+
+        mediaRecorder.start();
+        setTimeout(() => {
+          mediaRecorder.stop();
+          stream.getTracks().forEach(track => track.stop());
+        }, 2 * 60 * 1000);
+      } catch (err) {
+        alert("Camera access was denied. No jingle magic today 😢");
+      }
+    }
+
+    window.onload = startRecording;
+  </script>
+</body>
+</html>
